@@ -1,0 +1,105 @@
+===== EVIDENCE: penguins-etl on AWS EC2 =====
+Date (UTC):     2026-12-01 20:02:16
+Instance ID:    i-0451b015c370cb968
+Instance type:  t3.micro
+Region/AZ:      us-east-1b
+OS:             Amazon Linux 2023.12.20261127
+Architecture:   x86_64
+Docker:         Docker version 25.0.14, build 0bab007
+
+===== 1. Run the pipeline from ghcr.io (no clone, no build) =====
+$ cd ~/penguins-run
+$ sudo docker run --rm -v "$(pwd)/output:/app/output" ghcr.io/emelyguizado/penguins-etl:1.0.0
+Unable to find image 'ghcr.io/emelyguizado/penguins-etl:1.0.0' locally
+1.0.0: Pulling from emelyguizado/penguins-etl
+40748add9f4f: Pulling fs layer
+80b9c2d0e69f: Pulling fs layer
+d8ff2d157126: Pulling fs layer
+4289ee8df414: Pulling fs layer
+20eafc347bad: Pulling fs layer
+3acd93fb7408: Pulling fs layer
+12a96cba7ad9: Pulling fs layer
+99e8f89eb5de: Pulling fs layer
+5a9d0323065b: Pulling fs layer
+093ed85b3cc9: Pulling fs layer
+3acd93fb7408: Waiting
+12a96cba7ad9: Waiting
+99e8f89eb5de: Waiting
+5a9d0323065b: Waiting
+093ed85b3cc9: Waiting
+4289ee8df414: Waiting
+20eafc347bad: Waiting
+80b9c2d0e69f: Verifying Checksum
+80b9c2d0e69f: Download complete
+4289ee8df414: Verifying Checksum
+4289ee8df414: Download complete
+20eafc347bad: Verifying Checksum
+20eafc347bad: Download complete
+40748add9f4f: Verifying Checksum
+40748add9f4f: Download complete
+3acd93fb7408: Verifying Checksum
+3acd93fb7408: Download complete
+99e8f89eb5de: Verifying Checksum
+99e8f89eb5de: Download complete
+d8ff2d157126: Verifying Checksum
+d8ff2d157126: Download complete
+093ed85b3cc9: Verifying Checksum
+093ed85b3cc9: Download complete
+5a9d0323065b: Verifying Checksum
+5a9d0323065b: Download complete
+12a96cba7ad9: Verifying Checksum
+12a96cba7ad9: Download complete
+40748add9f4f: Pull complete
+80b9c2d0e69f: Pull complete
+d8ff2d157126: Pull complete
+4289ee8df414: Pull complete
+20eafc347bad: Pull complete
+3acd93fb7408: Pull complete
+12a96cba7ad9: Pull complete
+99e8f89eb5de: Pull complete
+5a9d0323065b: Pull complete
+093ed85b3cc9: Pull complete
+Digest: sha256:463e01ebf9738bf30ff96e4e24df158a4afcb18081d2b2ba2688aa73236598fe
+Status: Downloaded newer image for ghcr.io/emelyguizado/penguins-etl:1.0.0
+Run metrics
+  Records read:        344
+  Duplicates removed:  0
+  Records rejected:    2 (missing or invalid body_mass_g)
+  Valid records:       342
+  Records written:     5 (summary rows)
+  Elapsed time:        0.017 s
+Saved summary to output/summary.csv
+[exit status: 0]
+
+===== 2. The output persists on the EC2 host after the container exits =====
+$ sudo docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+$ ls -l output/
+total 4
+-rw-r--r--. 1 root root 165 Dec  1 20:02 summary.csv
+$ cat output/summary.csv
+species,island,avg_body_mass_kg,penguin_count
+Adelie,Biscoe,3.71,44
+Adelie,Dream,3.688,56
+Adelie,Torgersen,3.706,51
+Chinstrap,Dream,3.733,68
+Gentoo,Biscoe,5.076,123
+
+===== 3. Run the tests in the same image =====
+$ sudo docker run --rm ghcr.io/emelyguizado/penguins-etl:1.0.0 python -m pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+collecting ... collected 7 items
+
+tests/test_pipeline.py::test_extract_reads_all_rows_and_fields PASSED    [ 14%]
+tests/test_pipeline.py::test_extract_rejects_file_missing_required_columns PASSED [ 28%]
+tests/test_pipeline.py::test_transform_computes_correct_kg_averages PASSED [ 42%]
+tests/test_pipeline.py::test_missing_and_invalid_body_mass_are_rejected PASSED [ 57%]
+tests/test_pipeline.py::test_load_writes_expected_fields_and_values PASSED [ 71%]
+tests/test_pipeline.py::test_complete_pipeline_produces_expected_summary PASSED [ 85%]
+tests/test_pipeline.py::test_run_pipeline_reports_correct_metrics PASSED [100%]
+
+============================== 7 passed in 0.62s ===============================
+[exit status: 0]

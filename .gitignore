@@ -223,3 +223,6 @@ __marimo__/
 .streamlit/secrets.toml
 output/*
 !output/.gitkeep
+
+# macOS folder metadata
+.DS_Store
