@@ -84,3 +84,15 @@ def test_complete_pipeline_produces_expected_summary(tmp_path):
          "avg_body_mass_kg": [3.775, 5.1], "penguin_count": [2, 2]}
     )
     pd.testing.assert_frame_equal(actual, expected)
+
+
+def test_run_pipeline_reports_correct_metrics(tmp_path):
+    """Run metrics (extra credit): counts match the 7-row sample file."""
+    metrics = run_pipeline(SAMPLE, tmp_path / "summary.csv")
+
+    assert metrics["records_read"] == 7
+    assert metrics["duplicates_removed"] == 1
+    assert metrics["records_rejected"] == 2  # the NA row and the "abc" row
+    assert metrics["valid_records"] == 4
+    assert metrics["records_written"] == 2  # Adelie/Torgersen and Gentoo/Biscoe
+    assert metrics["elapsed_seconds"] >= 0

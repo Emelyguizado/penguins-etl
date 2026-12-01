@@ -7,6 +7,7 @@ Load:      write the summary to a CSV file.
 """
 
 import argparse
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -58,10 +59,43 @@ def load(df, output_path):
 
 
 def run_pipeline(input_path, output_path):
-    """Run extract -> transform -> load and return the saved file path."""
+    """Run extract -> transform -> load and return the run metrics as a dict."""
+    # perf_counter() is a clock for short time intervals.
+    start = time.perf_counter()
+
     raw = extract(input_path)
-    summary = transform(raw)
-    return load(summary, output_path)
+    # Call clean() and summarize() separately (not transform()),
+    # so that we can count the rows after each step.
+    cleaned = clean(raw)
+    summary = summarize(cleaned)
+    saved = load(summary, output_path)
+
+    elapsed = time.perf_counter() - start
+
+    # Rows that clean() removed = duplicates + rows with a missing/invalid body mass.
+    records_read = len(raw)
+    duplicates = int(raw.duplicated().sum())
+    removed = records_read - len(cleaned)
+    return {
+        "output_path": saved,
+        "records_read": records_read,
+        "duplicates_removed": duplicates,
+        "records_rejected": removed - duplicates,
+        "valid_records": len(cleaned),
+        "records_written": len(summary),  # rows in the summary CSV
+        "elapsed_seconds": elapsed,
+    }
+
+
+def print_metrics(metrics):
+    """Print the run metrics in a readable table."""
+    print("Run metrics")
+    print(f"  Records read:        {metrics['records_read']}")
+    print(f"  Duplicates removed:  {metrics['duplicates_removed']}")
+    print(f"  Records rejected:    {metrics['records_rejected']} (missing or invalid body_mass_g)")
+    print(f"  Valid records:       {metrics['valid_records']}")
+    print(f"  Records written:     {metrics['records_written']} (summary rows)")
+    print(f"  Elapsed time:        {metrics['elapsed_seconds']:.3f} s")
 
 
 def main():
@@ -70,8 +104,9 @@ def main():
     parser.add_argument("--output", default="output/summary.csv", help="output CSV path")
     args = parser.parse_args()
 
-    saved = run_pipeline(args.input, args.output)
-    print(f"Saved summary to {saved}")
+    metrics = run_pipeline(args.input, args.output)
+    print_metrics(metrics)
+    print(f"Saved summary to {metrics['output_path']}")
 
 
 if __name__ == "__main__":
