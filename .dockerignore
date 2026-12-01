@@ -1,0 +1,11 @@
+# Items that Docker must not copy into the image.
+# Local virtual environment: it contains macOS files that do not operate in Linux.
+.venv/
+# Git history: the image does not need it, and it makes the image larger.
+.git/
+# Old results: the container makes new results.
+output/
+# Python cache files: Python makes new ones when necessary.
+__pycache__/
+**/__pycache__/
+.pytest_cache/

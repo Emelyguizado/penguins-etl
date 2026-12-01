@@ -1,0 +1,4 @@
+# Exact package versions for the container.
+# Exact versions (==) make sure that every build installs the same code.
+pandas==3.1.2
+pytest==9.2.0
