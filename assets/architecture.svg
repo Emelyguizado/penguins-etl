@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" font-family="Helvetica, Arial, sans-serif">
+  <title>penguins-etl architecture</title>
+  <desc>Data flows from data/penguins.csv on the host into a Docker container, through extract, transform and load, and back to output/summary.csv on the host.</desc>
+
+  <defs>
+    <!-- Arrowhead for all data-flow arrows -->
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/>
+    </marker>
+  </defs>
+
+  <!-- White background, so the diagram is readable in GitHub light and dark themes -->
+  <rect x="0" y="0" width="1200" height="580" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="600" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#1f2933">penguins-etl: containerized ETL pipeline</text>
+
+  <!-- ===== HOST (left) ===== -->
+  <rect x="20" y="70" width="240" height="450" rx="10" fill="#f5f7fa" stroke="#7b8794" stroke-width="1.5"/>
+  <text x="140" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#3e4c59">HOST</text>
+  <text x="140" y="114" text-anchor="middle" font-size="12" fill="#52606d">(your Mac or AWS EC2)</text>
+
+  <!-- Input source -->
+  <rect x="40" y="130" width="200" height="100" rx="8" fill="#e3f0fc" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="140" y="152" text-anchor="middle" font-size="11" font-weight="bold" fill="#2b6cb0">INPUT</text>
+  <text x="140" y="172" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f2933">data/penguins.csv</text>
+  <text x="140" y="192" text-anchor="middle" font-size="12" fill="#3e4c59">CSV · 344 rows · 8 columns</text>
+  <text x="140" y="210" text-anchor="middle" font-size="12" fill="#3e4c59">Palmer Penguins (CC0)</text>
+  <text x="140" y="250" text-anchor="middle" font-size="11" fill="#52606d">A copy is also built into the</text>
+  <text x="140" y="264" text-anchor="middle" font-size="11" fill="#52606d">image, so this mount is optional.</text>
+
+  <!-- Output destination -->
+  <rect x="40" y="405" width="200" height="90" rx="8" fill="#e3f0fc" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="140" y="427" text-anchor="middle" font-size="11" font-weight="bold" fill="#2b6cb0">OUTPUT (persists)</text>
+  <text x="140" y="447" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f2933">output/summary.csv</text>
+  <text x="140" y="467" text-anchor="middle" font-size="12" fill="#3e4c59">CSV · 5 rows · 4 columns</text>
+  <text x="140" y="484" text-anchor="middle" font-size="12" fill="#3e4c59">stays after the container exits</text>
+
+  <!-- ===== DOCKER CONTAINER (right): dashed line = container boundary ===== -->
+  <rect x="360" y="70" width="820" height="450" rx="10" fill="#fbfcfd" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <text x="380" y="96" font-size="14" font-weight="bold" fill="#0f766e">DOCKER CONTAINER (boundary)</text>
+  <text x="380" y="114" font-size="12" fill="#52606d">image ghcr.io/emelyguizado/penguins-etl:1.0.0 · python:3.14-slim · linux/amd64 + linux/arm64 · runs python -m src.pipeline</text>
+
+  <!-- Extract -->
+  <rect x="390" y="135" width="170" height="195" rx="8" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+  <rect x="390" y="135" width="170" height="30" rx="8" fill="#1f2933"/>
+  <text x="475" y="156" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">EXTRACT</text>
+  <text x="475" y="185" text-anchor="middle" font-size="12" font-family="Menlo, monospace" fill="#0f766e">extract()</text>
+  <text x="402" y="210" font-size="12" fill="#1f2933">• Read the CSV with</text>
+  <text x="412" y="226" font-size="12" fill="#1f2933">pandas</text>
+  <text x="402" y="246" font-size="12" fill="#1f2933">• Check required</text>
+  <text x="412" y="262" font-size="12" fill="#1f2933">columns: species,</text>
+  <text x="412" y="278" font-size="12" fill="#1f2933">island, body_mass_g</text>
+  <text x="402" y="298" font-size="12" fill="#1f2933">• Error if a column</text>
+  <text x="412" y="314" font-size="12" fill="#1f2933">is missing</text>
+
+  <!-- Transform -->
+  <rect x="670" y="135" width="230" height="195" rx="8" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+  <rect x="670" y="135" width="230" height="30" rx="8" fill="#1f2933"/>
+  <text x="785" y="156" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">TRANSFORM</text>
+  <text x="785" y="185" text-anchor="middle" font-size="12" font-family="Menlo, monospace" fill="#0f766e">clean() → summarize()</text>
+  <text x="682" y="210" font-size="12" fill="#1f2933">• body_mass_g → number</text>
+  <text x="682" y="228" font-size="12" fill="#1f2933">• Remove duplicate rows</text>
+  <text x="682" y="246" font-size="12" fill="#1f2933">• Reject missing / invalid mass</text>
+  <text x="682" y="264" font-size="12" fill="#1f2933">• Convert grams → kilograms</text>
+  <text x="682" y="282" font-size="12" fill="#1f2933">• Group by species + island:</text>
+  <text x="692" y="298" font-size="12" fill="#1f2933">mean mass (kg), count</text>
+  <text x="682" y="316" font-size="12" fill="#1f2933">• Round mean to 3 decimals</text>
+
+  <!-- Load -->
+  <rect x="1010" y="135" width="150" height="195" rx="8" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+  <rect x="1010" y="135" width="150" height="30" rx="8" fill="#1f2933"/>
+  <text x="1085" y="156" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">LOAD</text>
+  <text x="1085" y="185" text-anchor="middle" font-size="12" font-family="Menlo, monospace" fill="#0f766e">load()</text>
+  <text x="1022" y="210" font-size="12" fill="#1f2933">• Make the output</text>
+  <text x="1032" y="226" font-size="12" fill="#1f2933">folder if needed</text>
+  <text x="1022" y="246" font-size="12" fill="#1f2933">• Write</text>
+  <text x="1032" y="262" font-size="12" fill="#1f2933">/app/output/</text>
+  <text x="1032" y="278" font-size="12" fill="#1f2933">summary.csv</text>
+  <text x="1022" y="298" font-size="12" fill="#1f2933">• No index column</text>
+
+  <!-- Run metrics (printed to the terminal) -->
+  <rect x="670" y="350" width="420" height="52" rx="8" fill="#fff8e6" stroke="#b7791f" stroke-width="1.5"/>
+  <text x="880" y="371" text-anchor="middle" font-size="12" font-weight="bold" fill="#7b4f12">Run metrics → terminal (stdout)</text>
+  <text x="880" y="390" text-anchor="middle" font-size="12" fill="#7b4f12">records read 344 · rejected 2 · valid 342 · written 5 · elapsed time</text>
+
+  <!-- ===== DATA-FLOW ARROWS ===== -->
+  <!-- 1. Host input -> Extract (bind mount) -->
+  <line x1="240" y1="180" x2="388" y2="180" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="314" y="170" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2933">CSV file</text>
+  <text x="314" y="198" text-anchor="middle" font-size="11" fill="#52606d">mount ./data</text>
+  <text x="314" y="212" text-anchor="middle" font-size="11" fill="#52606d">→ /app/data</text>
+
+  <!-- 2. Extract -> Transform -->
+  <line x1="560" y1="232" x2="668" y2="232" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="615" y="214" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2933">raw DataFrame</text>
+  <text x="615" y="250" text-anchor="middle" font-size="11" fill="#52606d">344 rows</text>
+
+  <!-- 3. Transform -> Load -->
+  <line x1="900" y1="232" x2="1008" y2="232" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="955" y="214" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2933">summary</text>
+  <text x="955" y="250" text-anchor="middle" font-size="11" fill="#52606d">5 rows</text>
+
+  <!-- 4. Load -> host output (bind mount) -->
+  <path d="M1125 330 V450 H242" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="460" y="440" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2933">summary.csv (CSV)</text>
+  <text x="460" y="468" text-anchor="middle" font-size="11" fill="#52606d">mount /app/output → ./output</text>
+
+  <!-- Legend -->
+  <line x1="40" y1="552" x2="80" y2="552" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="90" y="556" font-size="12" fill="#3e4c59">data flow</text>
+  <rect x="180" y="543" width="40" height="18" rx="3" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="230" y="556" font-size="12" fill="#3e4c59">container boundary</text>
+  <rect x="370" y="543" width="40" height="18" rx="3" fill="#e3f0fc" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="420" y="556" font-size="12" fill="#3e4c59">file on the host</text>
+  <text x="1160" y="556" text-anchor="end" font-size="12" fill="#52606d">Mount = docker run -v host_folder:container_folder</text>
+</svg>
